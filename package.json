@@ -12,7 +12,8 @@
     "test:import": "pnpm --filter import-test test && pnpm --filter import-test-transitive test",
     "changeset": "changeset",
     "version": "changeset version",
-    "release": "changeset publish"
+    "release": "changeset publish",
+    "zizmor": "GH_TOKEN=\"$(gh auth token)\" zizmor ."
   },
   "devDependencies": {
     "@changesets/changelog-github": "0.6.0",
