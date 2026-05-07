@@ -5,7 +5,12 @@
     { "repo": "markmiro/hello-postinstall-demo" }
   ],
   "commit": false,
-  "fixed": [],
+  "fixed": [
+    [
+      "hello-postinstall",
+      "hello-postinstall-transitive"
+    ]
+  ],
   "linked": [],
   "access": "public",
   "baseBranch": "main",

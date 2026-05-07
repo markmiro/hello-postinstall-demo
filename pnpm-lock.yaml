@@ -72,6 +72,12 @@ importers:
 
   packages/hello-postinstall: {}
 
+  packages/hello-postinstall-transitive:
+    dependencies:
+      hello-postinstall:
+        specifier: workspace:^
+        version: link:../hello-postinstall
+
   packages/import-test:
     dependencies:
       hello-postinstall:

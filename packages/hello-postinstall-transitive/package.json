@@ -1,0 +1,30 @@
+{
+  "name": "hello-postinstall-transitive",
+  "version": "0.0.4",
+  "description": "Thin wrapper around hello-postinstall: greet() delegates and notes transitive use",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "keywords": [
+    "hello",
+    "greet",
+    "demo"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/markmiro/hello-postinstall-demo.git",
+    "directory": "packages/hello-postinstall-transitive"
+  },
+  "files": [
+    "index.js"
+  ],
+  "scripts": {
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "hello-postinstall": "workspace:^"
+  }
+}
