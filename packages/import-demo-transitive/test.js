@@ -2,4 +2,4 @@ import { strictEqual } from "node:assert/strict";
 import { greet } from "hello-postinstall-transitive";
 
 strictEqual(greet("test"), "Hello, test (`greet()` called transitively!)");
-console.log("import-test-transitive:", greet("World"));
+console.log("import-demo-transitive:", greet("World"));

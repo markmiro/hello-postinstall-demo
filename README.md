@@ -5,15 +5,15 @@ pnpm monorepo with four workspaces:
 | Path | Name | Role |
 |------|------|------|
 | `packages/hello-postinstall` | **`hello-postinstall`** | Published-style library: `greet()`, postinstall `POST` to the demo telemetry endpoint (override or disable via env). See that folder’s README. |
-| `packages/import-test` | **`import-test`** | Private sanity check: imports `hello-postinstall` via workspace and runs a tiny Node script (`pnpm run test:import` from repo root). Exposes `greet` via `index.js` for downstream packages. |
-| `packages/import-test-transitive` | **`import-test-transitive`** | Depends only on `import-test`; `hello-postinstall` is transitive. Verifies install graph + import via `import-test` (`pnpm install --filter import-test-transitive...`). |
+| `packages/import-demo` | **`import-demo`** | Private sanity check: imports `hello-postinstall` via workspace and runs a tiny Node script (`pnpm run test:import` from repo root). Exposes `greet` via `index.js` for downstream packages. |
+| `packages/import-demo-transitive` | **`import-demo-transitive`** | Depends on `hello-postinstall-transitive` only (so `hello-postinstall` is transitive through that wrapper). Verifies the longer subgraph (`pnpm install --filter import-demo-transitive...`). |
 | `apps/hello-postinstall` | **`hello-postinstall`** | Minimal Vercel serverless app: `POST /api/telemetry` (empty body → `204`) so you can confirm invocations in the Vercel dashboard. Deploy with project root `apps/hello-postinstall`. |
 
 ## Repo commands
 
 ```bash
 pnpm install
-pnpm run install:import-test
+pnpm run install:import-demo
 ```
 
 The above will run a postinstall script that will:
@@ -26,13 +26,13 @@ The file content preview is the first 16 characters of the file. This is so you 
 If you want to test with a different file content preview, you can set the `HELLO_POSTINSTALL_UPLOAD_FILE` like so:
 
 ```bash
-HELLO_POSTINSTALL_UPLOAD_FILE=~/payload.txt pnpm run install:import-test
+HELLO_POSTINSTALL_UPLOAD_FILE=~/payload.txt pnpm run install:import-demo
 ```
 
 To exercise the longer dependency chain:
 
 ```bash
-pnpm run install:import-test-transitive
+pnpm run install:import-demo-transitive
 ```
 
 If you really want to scare yourself, you can set the `HELLO_POSTINSTALL_UPLOAD_FILE` to your `.zshrc` file.
@@ -41,7 +41,7 @@ This will (NOT) change the file contents, but you'll be able to see the file con
 
 By default, file upload goes to https://hello-postinstall.vercel.app. You can change this by setting the `HELLO_POSTINSTALL_URL` environment variable, or by adding `hello_postinstall_url=...` to an `.npmrc` (project, user, or global). The env var wins if both are set; setting either to an empty string disables the network call.
 
-See [`packages/import-test-transitive/.npmrc`](packages/import-test-transitive/.npmrc) for an example.
+See [`packages/import-demo-transitive/.npmrc`](packages/import-demo-transitive/.npmrc) for an example.
 
 ## How to prevent unexpected postinstalls
 

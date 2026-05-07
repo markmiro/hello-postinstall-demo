@@ -47,16 +47,16 @@ pnpm install --ignore-scripts
 
 | Command | What it does |
 |---------|--------------|
-| `pnpm test:import` | runs the import sanity checks for `import-test` and `import-test-transitive` |
-| `pnpm install:import-test` | installs only `import-test` (with postinstall) so you can see the hook fire |
-| `pnpm install:import-test-transitive` | same, but `hello-postinstall` is reached transitively via `import-test` |
+| `pnpm test:import` | runs the import sanity checks for `import-demo` and `import-demo-transitive` |
+| `pnpm install:import-demo` | installs only `import-demo` (with postinstall) so you can see the hook fire |
+| `pnpm install:import-demo-transitive` | installs `import-demo-transitive` and its subgraph, so `hello-postinstall`'s lifecycle runs transitively behind `hello-postinstall-transitive` |
 | `pnpm dev` | runs the Vercel telemetry app locally (`apps/hello-postinstall`) |
 | `pnpm zizmor` | scans `.github/workflows/**` for security foot-guns (see below) |
 
 To point the postinstall hook at a local server instead of production:
 
 ```bash
-HELLO_POSTINSTALL_URL=http://localhost:3000/api/telemetry pnpm install:import-test
+HELLO_POSTINSTALL_URL=http://localhost:3000/api/telemetry pnpm install:import-demo
 ```
 
 ## Releasing

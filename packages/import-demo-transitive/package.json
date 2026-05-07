@@ -1,5 +1,5 @@
 {
-  "name": "import-test",
+  "name": "import-demo-transitive",
   "private": true,
   "type": "module",
   "main": "index.js",
@@ -10,6 +10,6 @@
     "test": "node test.js"
   },
   "dependencies": {
-    "hello-postinstall": "workspace:*"
+    "hello-postinstall-transitive": "workspace:*"
   }
 }

@@ -57,7 +57,7 @@ jobs:
       - name: Ensure npm supports Trusted Publishing
         run: npm install -g npm@^11.5.1
 
-      - name: Verify import-test against workspace
+      - name: Verify import-demo against workspace
         run: pnpm test:import
 
       - name: Verify release GitHub token

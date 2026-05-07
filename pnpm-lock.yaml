@@ -78,13 +78,13 @@ importers:
         specifier: workspace:^
         version: link:../hello-postinstall
 
-  packages/import-test:
+  packages/import-demo:
     dependencies:
       hello-postinstall:
         specifier: workspace:*
         version: link:../hello-postinstall
 
-  packages/import-test-transitive:
+  packages/import-demo-transitive:
     dependencies:
       hello-postinstall-transitive:
         specifier: workspace:*
