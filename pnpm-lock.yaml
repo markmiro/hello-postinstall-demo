@@ -86,9 +86,9 @@ importers:
 
   packages/import-test-transitive:
     dependencies:
-      import-test:
+      hello-postinstall-transitive:
         specifier: workspace:*
-        version: link:../import-test
+        version: link:../hello-postinstall-transitive
 
 packages:
 

@@ -2,10 +2,14 @@
   "name": "import-test-transitive",
   "private": true,
   "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
   "scripts": {
     "test": "node test.js"
   },
   "dependencies": {
-    "import-test": "workspace:*"
+    "hello-postinstall-transitive": "workspace:*"
   }
 }
