@@ -1,6 +1,6 @@
 {
   "name": "hello-postinstall-transitive",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Thin wrapper around hello-postinstall: greet() delegates and notes transitive use",
   "type": "module",
   "main": "index.js",
