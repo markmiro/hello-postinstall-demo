@@ -1,6 +1,6 @@
 # hello-postinstall (site + telemetry)
 
-The public site is an [Astro](https://astro.build) + [MDX](https://mdxjs.com) static build (fully server-rendered HTML for SEO). The **package install switcher** is a plain Astro component (radio + CSS `:has`) so every install command appears in the DOM with no client framework.
+The public site is an [Astro](https://astro.build) + [MDX](https://mdxjs.com) static build (fully server-rendered HTML for SEO). Content is authored as MDX prose (typography handled by `@tailwindcss/typography`).
 
 The **Next.js** app in `apps/hello-postinstall-api` exposes `POST /api/telemetry` exactly as before. In production, configure a Vercel **rewrite** from the Astro project to that deployment (see `vercel.json` in this folder; update the destination hostname to match your API project name).
 

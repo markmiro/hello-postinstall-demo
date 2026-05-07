@@ -129,32 +129,5 @@ const robots =
         </p>
       </footer>
     </main>
-
-    <script is:inline>
-      document.addEventListener("click", async (event) => {
-        var target = /** @type {HTMLElement | null} */ (event.target);
-        if (!target) return;
-
-        var button = /** @type {HTMLElement | null} */ (
-          target.closest("[data-copy-command]")
-        );
-
-        if (!button || button.tagName !== "BUTTON") return;
-
-        /** @type {HTMLButtonElement} */
-        var el = /** @type {HTMLButtonElement} */ (button);
-
-        var value = el.getAttribute("data-copy-command");
-        if (!value) return;
-
-        try {
-          await navigator.clipboard.writeText(value);
-          el.dataset.copied = "true";
-          window.setTimeout(function () {
-            el.dataset.copied = "false";
-          }, 1500);
-        } catch (_) {}
-      });
-    </script>
   </body>
 </html>
