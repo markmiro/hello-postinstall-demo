@@ -10,7 +10,6 @@
     "install:import-demo-transitive": "NODE_ENV=development pnpm install --filter import-demo-transitive...",
     "install:import-demo-transitive:prod": "NODE_ENV=production pnpm install --filter import-demo-transitive...",
     "test": "pnpm -r --if-present run test",
-    "test:import": "pnpm test",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "changeset publish",
