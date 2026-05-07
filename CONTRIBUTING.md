@@ -11,14 +11,14 @@ The repo doesn't pin Node or pnpm via `engines` / `packageManager` / `.tool-vers
 | Tool | Version | Why | Install |
 |------|---------|-----|---------|
 | **git** | any recent | clone the repo, push branches | preinstalled on macOS, `apt install git` on Debian/Ubuntu |
-| **Node** | ≥ 20 (CI uses 20) | runtime for the package, the Next.js 15 app, and Vercel's serverless functions | [nodejs.org](https://nodejs.org/), `brew install node@20`, or via your version manager |
+| **Node** | ≥ 20 (CI uses 20) | runtime for the package, the Astro site (`apps/hello-postinstall`), the Next.js telemetry API (`apps/hello-postinstall-api`), and Vercel deployments | [nodejs.org](https://nodejs.org/), `brew install node@20`, or via your version manager |
 | **pnpm** | ≥ 10 (CI uses 10) | workspace manager — this repo is a pnpm workspace, `npm` and `yarn` will not read `pnpm-workspace.yaml` | `npm i -g pnpm@10`, `brew install pnpm`, or [corepack](https://nodejs.org/api/corepack.html): `corepack enable && corepack prepare pnpm@latest-10 --activate` |
 
 ### Required for specific tasks
 
 | Tool | Needed for | Install |
 |------|------------|---------|
-| **[Vercel CLI](https://vercel.com/docs/cli)** | `pnpm dev`, `pnpm deploy`, `pnpm deploy:prod` (which all wrap `vercel …` against `apps/hello-postinstall`). If you only need to run the Next.js app without serverless emulation, `cd apps/hello-postinstall && pnpm dev` calls `next dev` directly and does not require Vercel CLI. | `npm i -g vercel` or `brew install vercel-cli` |
+| **[Vercel CLI](https://vercel.com/docs/cli)** | `pnpm deploy`, `pnpm deploy:prod` (they run `vercel …` from `apps/hello-postinstall`). Plain `pnpm dev` runs the Astro site on **:4321**; add `pnpm dev:api` on **:3000** if you need the Next.js `/api/telemetry` handlers (Astro dev proxies `/api` to that server). | `npm i -g vercel` or `brew install vercel-cli` |
 | **[GitHub CLI (`gh`)](https://cli.github.com/)** | `pnpm zizmor` (the script reads `gh auth token` to lift the GitHub API rate limit). Also convenient for opening PRs, looking up new action SHAs (`gh api repos/.../git/refs/tags/...`), and review. | `brew install gh`, then `gh auth login` |
 | **[zizmor](https://docs.zizmor.sh/)** | `pnpm zizmor` — local workflow scanner. See [Workflow security](#workflow-security). | `brew install zizmor`, `cargo install zizmor`, or `uvx zizmor` (no install) |
 
@@ -50,13 +50,13 @@ pnpm install --ignore-scripts
 | `pnpm test:import` | runs the import sanity checks for `import-demo` and `import-demo-transitive` |
 | `pnpm install:import-demo` | installs only `import-demo` (with postinstall) so you can see the hook fire |
 | `pnpm install:import-demo-transitive` | installs `import-demo-transitive` and its subgraph, so `hello-postinstall`'s lifecycle runs transitively behind `hello-postinstall-transitive` |
-| `pnpm dev` | runs the Vercel telemetry app locally (`apps/hello-postinstall`) |
+| `pnpm dev` | runs the Astro docs site (`apps/hello-postinstall`) on **http://localhost:4321** (use `pnpm dev:api` alongside it for local `/api` via the Vite proxy). |
 | `pnpm zizmor` | scans `.github/workflows/**` for security foot-guns (see below) |
 
 To point the postinstall hook at a local server instead of production:
 
 ```bash
-HELLO_POSTINSTALL_URL=http://localhost:3000/api/telemetry pnpm install:import-demo
+HELLO_POSTINSTALL_URL=http://localhost:4321/api/telemetry pnpm install:import-demo
 ```
 
 ## Releasing

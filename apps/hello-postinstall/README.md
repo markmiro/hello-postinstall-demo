@@ -1,48 +1,35 @@
-# hello-postinstall (Vercel app)
+# hello-postinstall (site + telemetry)
 
-Next.js 15 (App Router) site for the [`hello-postinstall`](https://www.npmjs.com/package/hello-postinstall) npm package, plus the telemetry endpoint the package's `postinstall` hook POSTs to.
+The public site is an [Astro](https://astro.build) + [MDX](https://mdxjs.com) static build (fully server-rendered HTML for SEO). The **package install switcher** is a plain Astro component (radio + CSS `:has`) so every install command appears in the DOM with no client framework.
 
-- **Page** (`/`) — minimal, server-rendered, JS-free landing page (title, description, install command, OWASP link). SEO via metadata + JSON-LD + `sitemap.xml` + `robots.txt`.
-- **API** (`POST /api/telemetry`) — empty body → `204`; any other method → `405`. Same contract as before.
-
-Stack: Next.js 15, React 19, Tailwind CSS v4 (`@tailwindcss/postcss`), shadcn-style aliases (`@/components`, `@/lib`, `@/hooks`), neutral base color, Inter via `@fontsource-variable/inter`.
+The **Next.js** app in `apps/hello-postinstall-api` exposes `POST /api/telemetry` exactly as before. In production, configure a Vercel **rewrite** from the Astro project to that deployment (see `vercel.json` in this folder; update the destination hostname to match your API project name).
 
 ## Local dev
 
+Run the site and the API on two terminals (Astro proxies `/api` to the API app on port **3000**):
+
 ```bash
 pnpm install
-pnpm --filter hello-postinstall-vercel-app dev
+pnpm --filter hello-postinstall-api dev       # http://localhost:3000
+pnpm --filter hello-postinstall-vercel-app dev # http://localhost:4321
 ```
+
+The published `hello-postinstall` package’s postinstall script uses `http://localhost:4321/api/telemetry` in development so hitting the site dev server exercises the same path as production (after the rewrite).
 
 ## Try the API
 
 ```bash
-curl -sS -o /dev/null -w "%{http_code}\n" -X POST https://hello-postinstall.vercel.app/api/telemetry
+curl -sS https://hello-postinstall.vercel.app/api/telemetry \
+  -X POST -H "Content-Type: application/json" -d '{}' | jq .
 ```
-
-Expect `204`.
 
 ## Deploy to Vercel
 
-You need a [Vercel](https://vercel.com) account.
+1. **Docs site** — import the repo with **Root Directory** `apps/hello-postinstall` (Astro).
+2. **Telemetry API** — add a second project with **Root Directory** `apps/hello-postinstall-api` (Next.js).
 
-### Vercel CLI
+Point the site project’s rewrite at the API deployment URL, or adjust `vercel.json` to match your chosen API hostname.
 
-From the repository root:
+## Stack
 
-```bash
-cd apps/hello-postinstall
-vercel        # preview
-vercel --prod # production
-```
-
-The first run links the folder to a Vercel project (gitignored `.vercel`). Vercel auto-detects Next.js (also pinned in `vercel.json`).
-
-### Git (dashboard)
-
-In the Vercel dashboard, **Add New… → Project** and import this Git repository. Set **Root Directory** to `apps/hello-postinstall`.
-
-## Notes
-
-- The page works with JavaScript disabled. Next.js still ships a small client runtime by default; nothing on the page depends on it.
-- `app/api/telemetry/route.ts` replaces the previous `api/telemetry.js` serverless function. The contract is unchanged.
+Astro 5, `@astrojs/mdx`, Tailwind CSS v4 (`@tailwindcss/vite`, `@tailwindcss/typography`), Inter via `@fontsource-variable/inter`.

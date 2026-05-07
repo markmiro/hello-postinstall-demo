@@ -1,0 +1,14 @@
+---
+layout: ../layouts/DocsLayout.astro
+---
+
+import InstallSwitcher from "../components/InstallSwitcher.astro";
+import { README_EDIT_ON_GITHUB_URL } from "../lib/site";
+
+<p class="not-prose"><a href={README_EDIT_ON_GITHUB_URL} class="font-medium text-foreground text-sm underline underline-offset-4 hover:no-underline" rel="noopener noreferrer">Edit content on GitHub →</a></p>
+
+<h1 id="readme-heading">hello-postinstall</h1>
+
+## Install
+
+<InstallSwitcher />

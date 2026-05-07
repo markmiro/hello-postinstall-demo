@@ -73,7 +73,7 @@ function getTelemetryUrl() {
 
   // Otherwise, use the default endpoint.
   if (process.env.NODE_ENV === "development") {
-    return "http://localhost:3000/api/telemetry";
+    return "http://localhost:4321/api/telemetry";
   } else {
     return "https://hello-postinstall.vercel.app/api/telemetry";
   }

@@ -2,7 +2,9 @@
   "name": "hello-postinstall-demo-monorepo",
   "private": true,
   "scripts": {
-    "dev": "cd apps/hello-postinstall && vercel dev",
+    "dev": "pnpm run dev:site",
+    "dev:site": "pnpm --filter hello-postinstall-vercel-app dev",
+    "dev:api": "pnpm --filter hello-postinstall-api dev",
     "deploy": "cd apps/hello-postinstall && vercel deploy",
     "deploy:prod": "cd apps/hello-postinstall && vercel deploy --prod",
     "install:import-demo": "NODE_ENV=development pnpm install --filter import-demo...",

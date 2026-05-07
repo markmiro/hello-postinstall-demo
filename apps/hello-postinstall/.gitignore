@@ -1,16 +1,15 @@
 # Vercel
 .vercel
 
-# Next.js
-.next
-out
+# Astro / build
+.astro
+dist
 
 # Node
 node_modules
 
-# TypeScript
+# TypeScript / tooling
 *.tsbuildinfo
-next-env.d.ts
 
 # Env
 .env
