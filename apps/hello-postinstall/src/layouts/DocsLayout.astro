@@ -94,33 +94,24 @@ const robots =
     <main
       class="mx-auto flex min-h-svh max-w-3xl flex-col gap-8 px-6 py-16 sm:py-24"
     >
-      <article
-        aria-labelledby="readme-heading"
-        class="flex min-h-0 flex-1 flex-col"
-      >
-        <div class="flex min-h-0 flex-1 flex-col">
-          <div
-            class:list={[
-              "prose",
-              "flex",
-              "min-h-0",
-              "flex-1",
-              "flex-col",
-              "prose-neutral",
-              "dark:prose-invert",
-              "max-w-none",
-              "prose-headings:scroll-mt-24",
-              "prose-code:text-foreground",
-              "prose-code:before:content-none",
-              "prose-code:after:content-none",
-              "prose-pre:bg-muted",
-              "prose-pre:text-foreground",
-              "prose-table:block",
-              "prose-table:overflow-x-auto",
-            ]}
-          >
-            <slot />
-          </div>
+      <article aria-labelledby="readme-heading">
+        <div
+          class:list={[
+            "prose",
+            "prose-neutral",
+            "dark:prose-invert",
+            "max-w-none",
+            "prose-headings:scroll-mt-24",
+            "prose-code:text-foreground",
+            "prose-code:before:content-none",
+            "prose-code:after:content-none",
+            "prose-pre:bg-muted",
+            "prose-pre:text-foreground",
+            "prose-table:block",
+            "prose-table:overflow-x-auto",
+          ]}
+        >
+          <slot />
         </div>
       </article>
 
