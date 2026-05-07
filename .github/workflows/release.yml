@@ -5,31 +5,46 @@ on:
     branches:
       - main
 
-concurrency: ${{ github.workflow }}-${{ github.ref }}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Never interrupt an in-flight publish — half-finished npm releases are worse than queueing.
+  cancel-in-progress: false
 
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write # required for npm provenance
+# Deny by default at workflow level. Each job opts in to exactly the scopes it needs.
+# https://nesbitt.io/2026/04/28/github-actions-is-the-weakest-link.html
+permissions: {}
 
 jobs:
   release:
     runs-on: ubuntu-latest
     # Must match the GitHub Environment name configured under npm package → Trusted publishing.
     environment: default-publish
+    permissions:
+      contents: write       # changesets/action commits the "Version Packages" branch
+      pull-requests: write  # ...and opens/updates the release PR
+      id-token: write       # required for npm Trusted Publishing (OIDC)
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        # actions/checkout v4.3.1
+        # https://github.com/actions/checkout/tree/34e114876b0b11c390a56381ad16ebd13914f8d5
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           fetch-depth: 0
+          # changesets/action authenticates via its `github-token:` input below,
+          # so we don't need the default GITHUB_TOKEN persisted in .git/config.
+          persist-credentials: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        # pnpm/action-setup v4.4.0
+        # https://github.com/pnpm/action-setup/tree/fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
         with:
           version: 10
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        # actions/setup-node v4.4.0
+        # https://github.com/actions/setup-node/tree/49933ea5288caeca8642d1e84afbd3f7d6820020
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 20
           cache: pnpm
@@ -56,7 +71,9 @@ jobs:
 
       - name: Create Release PR or Publish
         id: changesets
-        uses: changesets/action@v1
+        # changesets/action v1.7.0
+        # https://github.com/changesets/action/tree/6a0a831ff30acef54f2c6aa1cbbc1096b066edaf
+        uses: changesets/action@6a0a831ff30acef54f2c6aa1cbbc1096b066edaf
         with:
           # `version` consumes pending changesets and opens/updates a "Version Packages" PR.
           # `publish` runs after that PR is merged: it publishes to npm and creates GitHub Releases.
