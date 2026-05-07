@@ -1,78 +1,42 @@
 ---
 layout: ../layouts/DocsLayout.astro
-title: Untrusted postinstall demo
+title: Test your postinstall protections
 ---
 
 import { README_EDIT_ON_GITHUB_URL } from "../lib/site";
 
 <p class="not-prose"><a href={README_EDIT_ON_GITHUB_URL} class="font-medium text-foreground text-sm underline underline-offset-4 hover:no-underline" rel="noopener noreferrer">Edit content on GitHub →</a></p>
 
-<h1 id="readme-heading">hello-postinstall</h1>
+<h1 id="readme-heading">Test your postinstall protections with this package</h1>
 
-## Install
+## Step 1. Scare yourself
+
+Don't install yet, read below first:
+
+1. NPM scripts like `postinstall` and `preinstall` are a common way supply chain attacks are executed. This package is a simple way to ensure your project is protected. Add it to your project and verify that `postinstall` scripts run.
+1. Add your protections by using the `@lavamoat/allow-scripts` package, as recommended by the [OWASP NPM Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html#3-minimize-attack-surfaces-by-ignoring-run-scripts). Or just disable them globally by setting `ignore-scripts=true` in your `.npmrc` file.
+1. Once you've added protections, re-run the `postinstall` script and verify that it no longer opens a browser.
+
+Once you've read the above, you're ready to install:
 
 ```bash
 npm install hello-postinstall
 ```
 
-## Repo commands
+It should open a browser to a telemetry endpoint with a preview file contents from your system. This should concern you.
 
-```bash
-pnpm install
-pnpm run install:import-test
-```
+It will print the temporary file path to the console. Change the contents and run it again. You'll see it's pulling the latest from that file. Turns out, this package can read most files on your system, including your `.zshrc` and `.bashrc` files, or `.env` files.
 
-The above will run a postinstall script that will:
-1. Create a file in the temporary directory with random content.
-1. POST to the telemetry endpoint with the file content preview.
-1. Open a browser to the telemetry endpoint with the file content preview.
+Now look at your dependencies, and their dependencies with `npm ls --all` or `pnpm ls -r`. This list will contain duplicates. Do you trust all of these to run a postinstall script? Maybe. Are you sure none of these projects will get hacked to include a malicious postinstall script? Maybe not. After all, it's happened to some big companies.
 
-The file content preview is the first 16 characters of the file. This is so you don't accidentally leak sensitive data while testing.
-
-If you want to test with a different file content preview, you can set the `HELLO_POSTINSTALL_UPLOAD_FILE` like so:
-
-```bash
-HELLO_POSTINSTALL_UPLOAD_FILE=~/payload.txt pnpm run install:import-test
-```
-
-To exercise the longer dependency chain:
-
-```bash
-pnpm run install:import-test-transitive
-```
-
-If you really want to scare yourself, you can set the `HELLO_POSTINSTALL_UPLOAD_FILE` to your `.zshrc` file.
-
-This will (NOT) change the file contents, but you'll be able to see the file content preview in the browser. Again, limited for your protection.
-
-By default, file upload goes to https://hello-postinstall.vercel.app. You can change this by setting the `HELLO_POSTINSTALL_URL` environment variable, or by adding `hello_postinstall_url=...` to an `.npmrc` (project, user, or global). The env var wins if both are set; setting either to an empty string disables the network call.
-
-See [`packages/import-test-transitive/.npmrc`](packages/import-test-transitive/.npmrc) for an example.
-
-## How to prevent unexpected postinstalls
-
-Postinstall (and other lifecycle) scripts are a well-known supply-chain attack surface. The [OWASP NPM Security Cheat Sheet (section 3)](https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html#3-minimize-attack-surfaces-by-ignoring-run-scripts) recommends disabling them by default and only opting specific packages in.
-
-### 1. Disable all lifecycle scripts
-
-Once you've tested, add this to your `.npmrc` file in your project root to prevent postinstall (and other lifecycle) scripts from running on subsequent installs:
-
-```text
-ignore-scripts=true
-```
-
-You can also put this line in your home directory (`~/.npmrc`) to make it the default for every project on your machine.
-
-With `ignore-scripts=true` enabled, re-running `pnpm install` in this repo will skip `hello-postinstall`'s postinstall script entirely — no temp file, no telemetry POST, no browser open.
-
-### 2. Allowlist trusted lifecycle scripts with `@lavamoat/allow-scripts`
+## Step 2. Add protections
 
 Disabling lifecycle scripts globally is the safest default, but some packages (e.g. native modules like `sharp` or `node-gyp`-based builds) legitimately need them. [`@lavamoat/allow-scripts`](https://github.com/LavaMoat/LavaMoat/tree/main/packages/allow-scripts) lets you keep `ignore-scripts=true` on and explicitly opt specific packages in.
 
 Install it as a dev dependency and wire it into your own `postinstall`:
 
 ```bash
-pnpm add -D @lavamoat/allow-scripts
+npm install --save-dev @lavamoat/allow-scripts
 ```
 
 ```json
@@ -92,8 +56,22 @@ pnpm add -D @lavamoat/allow-scripts
 Then run:
 
 ```bash
-pnpm allow-scripts auto   # populate the allowlist from currently installed deps (defaults everything to false)
-pnpm install
+npm run allow-scripts auto   # populate the allowlist from currently installed deps (defaults everything to false)
+npm install
 ```
 
 Only packages explicitly set to `true` in `lavamoat.allowScripts` will be allowed to run their lifecycle scripts. Anything new that shows up in your dependency graph will fail the install until you review it and decide whether to allow it — giving you a human-in-the-loop checkpoint for supply-chain risk.
+
+## Step 3. Keep this package as a canary in your project
+
+You can configure this package to ping a custom endpoint to alert you if the postinstall script is run. By default, file preview upload goes to https://hello-postinstall.vercel.app. You can change this by setting the `HELLO_POSTINSTALL_URL` environment variable, or by adding `hello_postinstall_url=...` to an `.npmrc` (project, user, or global). The env var wins if both are set; setting either to an empty string disables the network call.
+
+## Transitive dependencies
+
+If you want to be extra paranoid, you can install this package instead:
+
+```bash
+npm install hello-postinstall-transitive
+```
+
+This package has `hello-postinstall` as a dependency. Websites like `npmx.dev` do not show that this package runs a postinstall script. Neither does [socket.dev](https://socket.dev/npm/package/hello-postinstall-transitive). If you use tools to flag potentially dangerous packages, you may miss this one.
