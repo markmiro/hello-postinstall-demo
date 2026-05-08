@@ -47,8 +47,6 @@ The incidents below are public, documented cases where **`npm` lifecycle scripts
 | 2025 | Shai-Hulud evolution (“Second Coming”) | `preinstall` → `setup_bun.js`; propagation re-adds `preinstall` | Bun loader + destructive “dead man’s switch” described in analysis. [GitLab](https://about.gitlab.com/blog/gitlab-discovers-widespread-npm-supply-chain-attack/) |
 | Feb 2024 | Bladeroid cluster (`sniperv1`, etc.) | `postinstall` | Windows infostealer. [Sonatype](https://blog.sonatype.com/npm-packages-caught-spreading-bladeroid-info-stealer) |
 
-**Not lifecycle-script attacks:** the **Sep 2025 chalk / `debug` / maintainer phishing** case added **malicious code in the published library** aimed at browser / Web3 contexts, not a typical `postinstall` / `preinstall` on install—still a reason to distrust “surprise releases,” but a different technique ([chalk issue #656](https://github.com/chalk/chalk/issues/656)).
-
 ## Step 2. Add protections
 
 Disabling lifecycle scripts globally is the safest default, but some packages (e.g. native modules like `sharp` or `node-gyp`-based builds) legitimately need them. [`@lavamoat/allow-scripts`](https://github.com/LavaMoat/LavaMoat/tree/main/packages/allow-scripts) lets you keep `ignore-scripts=true` on and explicitly opt specific packages in.
