@@ -33,19 +33,19 @@ Now look at your dependencies, and their dependencies with `npm ls --all` or `pn
 
 A **phantom dependency** (malware sense) is a package listed in someone else’s `package.json` that **never gets imported** by that package’s source code. It only exists so **`npm install` still pulls it in** and can run its **`preinstall` / `postinstall`** hooks—reviewers who only read `import`s may miss it entirely.
 
-The incidents below are public, documented cases where **`npm` lifecycle scripts were part of the exploit chain**. “Phantom?” marks whether the malicious **`postinstall` / `preinstall` lived on a dependency not referenced in application code** (including phantom deps added by a compromised trusted package).
+The incidents below are public, documented cases where **`npm` lifecycle scripts were part of the exploit chain**.
 
-| When | Package / campaign | Lifecycle script(s) | Phantom dependency? | Notes |
-|------|-------------------|---------------------|----------------------|-------|
-| Mar 2026 | `axios` `1.14.1`, `0.30.4` | `postinstall` → `node setup.js` on **`plain-crypto-js`** | **Yes** | Trusted package gained a dependency that was never imported; hook pulled cross-platform RAT. See [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/04/01/mitigating-the-axios-npm-supply-chain-compromise/), [Datadog](https://securitylabs.datadoghq.com/articles/axios-npm-supply-chain-compromise/). |
-| Apr 2026 | `@bitwarden/cli` `2026.4.0` | `preinstall` → `bw_setup.js` (Bun → second stage) | No | Compromised publish under legitimate scope. [Aikido](https://www.aikido.dev/blog/shai-hulud-npm-bitwarden-cli-compromise) |
-| Apr 2026 | Mini Shai-Hulud — `@cap-js/sqlite`, `@cap-js/postgres`, `@cap-js/db-service`, `mbt` | `preinstall` → `node setup.mjs` | No | Bun-based stealer; SAP ecosystem. [Aikido](https://www.aikido.dev/blog/mini-shai-hulud-has-appeared) |
-| Apr 2026 | Fake `tanstack` typosquat(s) | `postinstall` | No | `.env` exfiltration. [Aikido](https://www.aikido.dev/blog/fake-tanstack-packages-steal-env-files) |
-| Jan 2026 | `ansi-universal-ui` (“G_Wagon”) | `postinstall` → `node index.js` | No | Python stealer chain. [Aikido](https://www.aikido.dev/blog/npm-malware-g-wagon-python-stealer-crypto-wallets) |
-| Nov 2025 | Shai-Hulud wave 2 | Pre-install lifecycle execution (reporting emphasis) | No | Large trusted-package campaign. [Orca](https://orca.security/resources/blog/shai-hulud-npm-malware-wave-2/) |
-| Sep 2025 | Shai-Hulud worm | `postinstall` (e.g. bundled loader) | No | Self-spreading via stolen publish tokens. [Sysdig](https://www.sysdig.com/blog/shai-hulud-the-novel-self-replicating-worm-infecting-hundreds-of-NPM-packages), [CISA](https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem) |
-| 2025 | Shai-Hulud evolution (“Second Coming”) | `preinstall` → `setup_bun.js`; propagation re-adds `preinstall` | No | Bun loader + destructive “dead man’s switch” described in analysis. [GitLab](https://about.gitlab.com/blog/gitlab-discovers-widespread-npm-supply-chain-attack/) |
-| Feb 2024 | Bladeroid cluster (`sniperv1`, etc.) | `postinstall` | No | Windows infostealer. [Sonatype](https://blog.sonatype.com/npm-packages-caught-spreading-bladeroid-info-stealer) |
+| When | Package / campaign | Lifecycle script(s) | Notes |
+|------|-------------------|---------------------|-------|
+| Mar 2026 | `axios` `1.14.1`, `0.30.4` | `postinstall` → `node setup.js` on **`plain-crypto-js`** | Trusted package gained a dependency that was never imported; hook pulled cross-platform RAT. See [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/04/01/mitigating-the-axios-npm-supply-chain-compromise/), [Datadog](https://securitylabs.datadoghq.com/articles/axios-npm-supply-chain-compromise/). |
+| Apr 2026 | `@bitwarden/cli` `2026.4.0` | `preinstall` → `bw_setup.js` (Bun → second stage) | Compromised publish under legitimate scope. [Aikido](https://www.aikido.dev/blog/shai-hulud-npm-bitwarden-cli-compromise) |
+| Apr 2026 | Mini Shai-Hulud — `@cap-js/sqlite`, `@cap-js/postgres`, `@cap-js/db-service`, `mbt` | `preinstall` → `node setup.mjs` | Bun-based stealer; SAP ecosystem. [Aikido](https://www.aikido.dev/blog/mini-shai-hulud-has-appeared) |
+| Apr 2026 | Fake `tanstack` typosquat(s) | `postinstall` | `.env` exfiltration. [Aikido](https://www.aikido.dev/blog/fake-tanstack-packages-steal-env-files) |
+| Jan 2026 | `ansi-universal-ui` (“G_Wagon”) | `postinstall` → `node index.js` | Python stealer chain. [Aikido](https://www.aikido.dev/blog/npm-malware-g-wagon-python-stealer-crypto-wallets) |
+| Nov 2025 | Shai-Hulud wave 2 | Pre-install lifecycle execution (reporting emphasis) | Large trusted-package campaign. [Orca](https://orca.security/resources/blog/shai-hulud-npm-malware-wave-2/) |
+| Sep 2025 | Shai-Hulud worm | `postinstall` (e.g. bundled loader) | Self-spreading via stolen publish tokens. [Sysdig](https://www.sysdig.com/blog/shai-hulud-the-novel-self-replicating-worm-infecting-hundreds-of-NPM-packages), [CISA](https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem) |
+| 2025 | Shai-Hulud evolution (“Second Coming”) | `preinstall` → `setup_bun.js`; propagation re-adds `preinstall` | Bun loader + destructive “dead man’s switch” described in analysis. [GitLab](https://about.gitlab.com/blog/gitlab-discovers-widespread-npm-supply-chain-attack/) |
+| Feb 2024 | Bladeroid cluster (`sniperv1`, etc.) | `postinstall` | Windows infostealer. [Sonatype](https://blog.sonatype.com/npm-packages-caught-spreading-bladeroid-info-stealer) |
 
 **Not lifecycle-script attacks:** the **Sep 2025 chalk / `debug` / maintainer phishing** case added **malicious code in the published library** aimed at browser / Web3 contexts, not a typical `postinstall` / `preinstall` on install—still a reason to distrust “surprise releases,” but a different technique ([chalk issue #656](https://github.com/chalk/chalk/issues/656)).
 
