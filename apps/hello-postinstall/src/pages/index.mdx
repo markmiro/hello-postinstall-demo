@@ -7,7 +7,58 @@ import { README_EDIT_ON_GITHUB_URL } from "../lib/site";
 
 <p class="not-prose"><a href={README_EDIT_ON_GITHUB_URL} class="font-medium text-foreground text-sm underline underline-offset-4 hover:no-underline" rel="noopener noreferrer">Edit content on GitHub →</a></p>
 
-<h1 id="readme-heading">Test your postinstall protections with this package</h1>
+<h1 id="readme-heading">Test your npm script protections with `hello-postinstall`</h1>
+
+## As of June 2026, attacks are happening monthly
+
+It doesn't look like supply chain attacks on `npm` are slowing down. There's no silver bullet, but if you could reduce your risk by an order of magnitude, would you do it? Instead of tring to build a castle with no windows, perhaps a small number of small ones will do?
+
+The fact is that the packages you add to your repo have the ability to do broad harm on your system. This is especially true of dev dependencies. In practice, most attackers will an npm script like `postinstall` to read secrets from your system and exfiltrate them to a remote server.
+
+## How at risk are you?
+
+Run `npm ls --all` or `pnpm ls -r` on your project. This will list all deps, including transitives, and you'll see duplicates. That's your supply chain surface area. Or, if you will, the number of windows in your castle.
+
+Below are the deps of an example project.
+
+Look 
+
+Depending on whether you're using `npm`, or a variant like `pnpm`, `yarn`, or `bun`, the way you address this will be different. `pnpm` has protections by default, so my primary recommendations don't apply. If you use `npm`, (or `yarn`?) read on.
+
+## `npm` recommendations
+
+OWASP recommends using `@lavamoat/allow-scripts` to allowlist npm scripts.
+
+The NPM ecosystem is enormous. It's hard to know when one of the packages you're using will get hacked, or one of the packages a level deeper will get hacked. Programming in JS feels a bit like this:
+
+{/* XKCD comic of software dependencies */}
+
+<div className="not-prose flex justify-center">
+  <img
+    src="https://imgs.xkcd.com/comics/dependency.png"
+    srcSet="https://imgs.xkcd.com/comics/dependency_2x.png 2x"
+    width={385}
+    height={489}
+    alt="Software dependencies"
+    className="h-auto max-w-full"
+  />
+</div>
+
+
+In order to protect yourself, it helps to understand what kind of situation you're already in. I created a package that will help you test your postinstall protections.
+
+```bash
+npm install hello-postinstall
+```
+
+When you install, it will:
+1. Create a temporary file in your `/tmp` dir.
+1. POST a preview of the file contents to a telemetry endpoint.
+1. Open a browser to the telemetry endpoint with the file content preview.
+
+You can configure the telemetry endpoint and the file to upload. I've intentually limited the file preview to the first 16 characters to prevent you from accidentally leaking sensitive data while using this package.
+
+
 
 ## Step 1. Scare yourself
 
