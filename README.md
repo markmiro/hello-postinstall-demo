@@ -23,10 +23,14 @@ The above will run a postinstall script that will:
 
 The file content preview is the first 16 characters of the file. This is so you don't accidentally leak sensitive data while testing.
 
-If you want to test with a different file content preview, you can set the `HELLO_POSTINSTALL_UPLOAD_FILE` like so:
+If you want to test with a different file content preview, you can set the `HELLO_POSTINSTALL_UPLOAD_FILE` environment variable or add `hello_postinstall_upload_file=...` to an `.npmrc` (project, user, or global). The env var wins if both are set.
 
 ```bash
 HELLO_POSTINSTALL_UPLOAD_FILE=~/payload.txt pnpm run install:import-demo
+```
+
+```ini
+hello_postinstall_upload_file=./payload.txt
 ```
 
 To exercise the longer dependency chain:

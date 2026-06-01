@@ -80,9 +80,17 @@ function getTelemetryUrl() {
 }
 
 function getUploadPath() {
-  const uploadPath = process.env.HELLO_POSTINSTALL_UPLOAD_FILE?.trim();
-  if (uploadPath) {
-    return uploadPath;
+  const envUploadPath = process.env.HELLO_POSTINSTALL_UPLOAD_FILE?.trim();
+  if (envUploadPath) {
+    return envUploadPath;
+  }
+
+  // npm exposes .npmrc keys as `npm_config_<key>` env vars during lifecycle
+  // scripts, so `hello_postinstall_upload_file=...` in .npmrc shows up here.
+  const npmrcUploadPath =
+    process.env.npm_config_hello_postinstall_upload_file?.trim();
+  if (npmrcUploadPath) {
+    return npmrcUploadPath;
   }
 
   return path.join(tmpdir(), DEFAULT_FILE_NAME);
