@@ -1,0 +1,133 @@
+---
+import "../styles/globals.css";
+import type { SoftwareSourceCode, WithContext } from "schema-dts";
+import {
+  PACKAGE_NAME,
+  REPO_URL,
+  SITE_URL,
+} from "../lib/site";
+
+type Frontmatter = {
+  description?: string;
+  title?: string;
+};
+
+const SITE_DESCRIPTION =
+  "A tiny npm package to demonstrate why running install scripts from untrusted packages is risky";
+
+const DOCUMENT_DEFAULT_TITLE =
+  "hello-postinstall — npm postinstall hook demo";
+
+const fm = (Astro.props as { frontmatter?: Frontmatter }).frontmatter ?? {};
+const documentTitle =
+  fm.title != null ? `${fm.title} — hello-postinstall` : DOCUMENT_DEFAULT_TITLE;
+const pageDescription = fm.description ?? SITE_DESCRIPTION;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_URL).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: PACKAGE_NAME,
+  description: pageDescription,
+  codeRepository: REPO_URL,
+  programmingLanguage: "JavaScript",
+  runtimePlatform: "Node.js",
+  license: "https://opensource.org/licenses/MIT",
+  url: SITE_URL,
+  author: {
+    "@type": "Person",
+    name: "Mark Miro",
+    url: "https://github.com/markmiro",
+  },
+} satisfies WithContext<SoftwareSourceCode>;
+
+const keywords =
+  "npm, postinstall, security, OWASP, ignore-scripts, supply chain, demo";
+
+const robots =
+  "index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="canonical" href={canonical} />
+    <title>{documentTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="application-name" content="hello-postinstall" />
+    <meta name="keywords" content={keywords} />
+
+    <meta name="robots" content={robots} />
+    <meta name="googlebot" content={robots} />
+
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0a0a0a"
+      media="(prefers-color-scheme: dark)"
+    />
+
+    <meta name="author" content="Mark Miro" />
+    <meta property="creator" content="Mark Miro" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={SITE_URL} />
+    <meta property="og:title" content={DOCUMENT_DEFAULT_TITLE} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:site_name" content="hello-postinstall" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={DOCUMENT_DEFAULT_TITLE} />
+    <meta name="twitter:description" content={pageDescription} />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
+    />
+  </head>
+  <body class="min-h-svh bg-background text-foreground">
+    <main
+      class="mx-auto flex min-h-svh max-w-3xl flex-col gap-8 px-6 py-16 sm:py-24"
+    >
+      <article aria-labelledby="readme-heading">
+        <div
+          class:list={[
+            "prose",
+            "prose-neutral",
+            "dark:prose-invert",
+            "max-w-none",
+            "prose-headings:scroll-mt-24",
+            "prose-code:text-foreground",
+            "prose-code:before:content-none",
+            "prose-code:after:content-none",
+            "prose-pre:bg-muted",
+            "prose-pre:text-foreground",
+            "prose-table:block",
+            "prose-table:overflow-x-auto",
+          ]}
+        >
+          <slot />
+        </div>
+      </article>
+
+      <footer class="mt-auto pt-8 text-sm text-muted-foreground">
+        <p>
+          MIT licensed. Source on{" "}
+          <a
+            href={REPO_URL}
+            class="underline underline-offset-4 hover:no-underline"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          .
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

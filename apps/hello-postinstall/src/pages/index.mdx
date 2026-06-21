@@ -1,0 +1,146 @@
+---
+layout: ../layouts/DocsLayout.astro
+title: Test your postinstall protections
+---
+
+import { README_EDIT_ON_GITHUB_URL } from "../lib/site";
+
+<p class="not-prose"><a href={README_EDIT_ON_GITHUB_URL} class="font-medium text-foreground text-sm underline underline-offset-4 hover:no-underline" rel="noopener noreferrer">Edit content on GitHub →</a></p>
+
+<h1 id="readme-heading">Test your npm script protections with `hello-postinstall`</h1>
+
+## As of June 2026, attacks are happening monthly
+
+It doesn't look like supply chain attacks on `npm` are slowing down. There's no silver bullet, but if you could reduce your risk by an order of magnitude, would you do it? Instead of tring to build a castle with no windows, perhaps a small number of small ones will do?
+
+The fact is that the packages you add to your repo have the ability to do broad harm on your system. This is especially true of dev dependencies. In practice, most attackers will an npm script like `postinstall` to read secrets from your system and exfiltrate them to a remote server.
+
+## How at risk are you?
+
+Run `npm ls --all` or `pnpm ls -r` on your project. This will list all deps, including transitives, and you'll see duplicates. That's your supply chain surface area. Or, if you will, the number of windows in your castle.
+
+Below are the deps of an example project.
+
+Look 
+
+Depending on whether you're using `npm`, or a variant like `pnpm`, `yarn`, or `bun`, the way you address this will be different. `pnpm` has protections by default, so my primary recommendations don't apply. If you use `npm`, (or `yarn`?) read on.
+
+## `npm` recommendations
+
+OWASP recommends using `@lavamoat/allow-scripts` to allowlist npm scripts.
+
+The NPM ecosystem is enormous. It's hard to know when one of the packages you're using will get hacked, or one of the packages a level deeper will get hacked. Programming in JS feels a bit like this:
+
+{/* XKCD comic of software dependencies */}
+
+<div className="not-prose flex justify-center">
+  <img
+    src="https://imgs.xkcd.com/comics/dependency.png"
+    srcSet="https://imgs.xkcd.com/comics/dependency_2x.png 2x"
+    width={385}
+    height={489}
+    alt="Software dependencies"
+    className="h-auto max-w-full"
+  />
+</div>
+
+
+In order to protect yourself, it helps to understand what kind of situation you're already in. I created a package that will help you test your postinstall protections.
+
+```bash
+npm install hello-postinstall
+```
+
+When you install, it will:
+1. Create a temporary file in your `/tmp` dir.
+1. POST a preview of the file contents to a telemetry endpoint.
+1. Open a browser to the telemetry endpoint with the file content preview.
+
+You can configure the telemetry endpoint and the file to upload. I've intentually limited the file preview to the first 16 characters to prevent you from accidentally leaking sensitive data while using this package.
+
+
+
+## Step 1. Scare yourself
+
+Don't install yet, read below first:
+
+1. NPM scripts like `postinstall` and `preinstall` are a common way supply chain attacks are executed. This package is a simple way to ensure your project is protected. Add it to your project and verify that `postinstall` scripts run.
+1. Add your protections by using the `@lavamoat/allow-scripts` package, as recommended by the [OWASP NPM Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html#3-minimize-attack-surfaces-by-ignoring-run-scripts). Or just disable them globally by setting `ignore-scripts=true` in your `.npmrc` file.
+1. Once you've added protections, re-run the `postinstall` script and verify that it no longer opens a browser.
+
+Once you've read the above, you're ready to install:
+
+```bash
+npm install hello-postinstall
+```
+
+It should open a browser to a telemetry endpoint with a preview file contents from your system. This should concern you.
+
+It will print the temporary file path to the console. Change the contents and run it again. You'll see it's pulling the latest from that file. Turns out, this package can read most files on your system, including your `.zshrc` and `.bashrc` files, or `.env` files.
+
+Now look at your dependencies, and their dependencies with `npm ls --all` or `pnpm ls -r`. This list will contain duplicates. Do you trust all of these to run a postinstall script? Maybe. Are you sure none of these projects will get hacked to include a malicious postinstall script? Maybe not. After all, it's happened to some big companies.
+
+### Recent real-world examples (lifecycle scripts and phantom dependencies)
+
+A **phantom dependency** (malware sense) is a package listed in someone else’s `package.json` that **never gets imported** by that package’s source code. It only exists so **`npm install` still pulls it in** and can run its **`preinstall` / `postinstall`** hooks—reviewers who only read `import`s may miss it entirely.
+
+The incidents below are public, documented cases where **`npm` lifecycle scripts were part of the exploit chain**.
+
+| When | Package / campaign | Lifecycle script(s) | Notes |
+|------|-------------------|---------------------|-------|
+| Apr 2026 | `@bitwarden/cli` `2026.4.0` | `preinstall` → `bw_setup.js` (Bun → second stage) | Compromised publish under legitimate scope. [Aikido](https://www.aikido.dev/blog/shai-hulud-npm-bitwarden-cli-compromise) |
+| Apr 2026 | Mini Shai-Hulud — `@cap-js/sqlite`, `@cap-js/postgres`, `@cap-js/db-service`, `mbt` | `preinstall` → `node setup.mjs` | Bun-based stealer; SAP ecosystem. [Aikido](https://www.aikido.dev/blog/mini-shai-hulud-has-appeared) |
+| Apr 2026 | Fake `tanstack` typosquat(s) | `postinstall` | `.env` exfiltration. [Aikido](https://www.aikido.dev/blog/fake-tanstack-packages-steal-env-files) |
+| Mar 2026 | `axios` `1.14.1`, `0.30.4` | `postinstall` → `node setup.js` on **`plain-crypto-js`** | Trusted package gained a dependency that was never imported; hook pulled cross-platform RAT. See [Microsoft](https://www.microsoft.com/en-us/security/blog/2026/04/01/mitigating-the-axios-npm-supply-chain-compromise/), [Datadog](https://securitylabs.datadoghq.com/articles/axios-npm-supply-chain-compromise/). |
+| Jan 2026 | `ansi-universal-ui` (“G_Wagon”) | `postinstall` → `node index.js` | Python stealer chain. [Aikido](https://www.aikido.dev/blog/npm-malware-g-wagon-python-stealer-crypto-wallets) |
+| Nov 2025 | Shai-Hulud wave 2 | Pre-install lifecycle execution (reporting emphasis) | Large trusted-package campaign. [Orca](https://orca.security/resources/blog/shai-hulud-npm-malware-wave-2/) |
+| Sep 2025 | Shai-Hulud worm | `postinstall` (e.g. bundled loader) | Self-spreading via stolen publish tokens. [Sysdig](https://www.sysdig.com/blog/shai-hulud-the-novel-self-replicating-worm-infecting-hundreds-of-NPM-packages), [CISA](https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem) |
+| 2025 | Shai-Hulud evolution (“Second Coming”) | `preinstall` → `setup_bun.js`; propagation re-adds `preinstall` | Bun loader + destructive “dead man’s switch” described in analysis. [GitLab](https://about.gitlab.com/blog/gitlab-discovers-widespread-npm-supply-chain-attack/) |
+| Feb 2024 | Bladeroid cluster (`sniperv1`, etc.) | `postinstall` | Windows infostealer. [Sonatype](https://blog.sonatype.com/npm-packages-caught-spreading-bladeroid-info-stealer) |
+
+## Step 2. Add protections
+
+Disabling lifecycle scripts globally is the safest default, but some packages (e.g. native modules like `sharp` or `node-gyp`-based builds) legitimately need them. [`@lavamoat/allow-scripts`](https://github.com/LavaMoat/LavaMoat/tree/main/packages/allow-scripts) lets you keep `ignore-scripts=true` on and explicitly opt specific packages in.
+
+Install it as a dev dependency and wire it into your own `postinstall`:
+
+```bash
+npm install --save-dev @lavamoat/allow-scripts
+```
+
+```json
+{
+  "scripts": {
+    "postinstall": "allow-scripts"
+  },
+  "lavamoat": {
+    "allowScripts": {
+      "sharp": true,
+      "hello-postinstall": false
+    }
+  }
+}
+```
+
+Then run:
+
+```bash
+npm run allow-scripts auto   # populate the allowlist from currently installed deps (defaults everything to false)
+npm install
+```
+
+Only packages explicitly set to `true` in `lavamoat.allowScripts` will be allowed to run their lifecycle scripts. Anything new that shows up in your dependency graph will fail the install until you review it and decide whether to allow it — giving you a human-in-the-loop checkpoint for supply-chain risk.
+
+## Step 3. Keep this package as a canary in your project
+
+You can configure this package to ping a custom endpoint to alert you if the postinstall script is run. By default, file preview upload goes to https://hello-postinstall.vercel.app. You can change this by setting the `HELLO_POSTINSTALL_URL` environment variable, or by adding `hello_postinstall_url=...` to an `.npmrc` (project, user, or global). The env var wins if both are set; setting either to an empty string disables the network call.
+
+## Transitive dependencies
+
+If you want to be extra paranoid, you can install this package instead:
+
+```bash
+npm install hello-postinstall-transitive
+```
+
+This package has `hello-postinstall` as a dependency. Websites like `npmx.dev` do not show that this package runs a postinstall script. Neither does [socket.dev](https://socket.dev/npm/package/hello-postinstall-transitive). If you use tools to flag potentially dangerous packages, you may miss this one.

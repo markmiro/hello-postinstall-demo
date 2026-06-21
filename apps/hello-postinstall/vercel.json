@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs"
+  "framework": "astro",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://hello-postinstall-api.vercel.app/api/:path*"
+    }
+  ]
 }

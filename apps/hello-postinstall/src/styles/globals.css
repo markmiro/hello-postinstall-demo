@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "@fontsource-variable/inter";
 
+@plugin "@tailwindcss/typography";
+
 @theme inline {
   --font-sans:
     "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
